@@ -1,0 +1,4 @@
+bin/
+*.jks
+*.jks.pass
+.DS_Store
