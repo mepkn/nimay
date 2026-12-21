@@ -1,12 +1,14 @@
 package com.pknspace.kaan;
 
 import android.service.quicksettings.*;
+import android.util.Log;
 import android.widget.Toast;
 
 public class BudsTile extends TileService {
     @Override public void onStartListening() { show(null); }
 
     @Override public void onClick() {
+        Log.i(Core.TAG, "tile tapped" + (isLocked() ? " while locked" : ""));
         show("Connecting…");
         Core.pull(getApplicationContext(), error -> {
             show(null);
