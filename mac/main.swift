@@ -19,6 +19,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var failed = false { didSet { refresh() } }
 
     let link = Link()
+    let updater = Updater()
     var watchers: [IOBluetoothUserNotification] = []
     var disconnectWatcher: IOBluetoothUserNotification?
     var deadline = Date()
@@ -54,6 +55,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // Lets scripts and hotkey apps trigger it: scripts/connect.sh.
         DistributedNotificationCenter.default().addObserver(
             self, selector: #selector(pull), name: .init("com.pknspace.nimay.connect"), object: nil)
+        Task { await updater.check(asked: false) }
     }
 
     @objc func deviceConnected(_ n: IOBluetoothUserNotification, device: IOBluetoothDevice) {
@@ -168,6 +170,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         section(m, "Earbuds", "buds", allBuds, buds)
         m.addItem(.separator())
         add(m, "Open at Login", #selector(toggleLogin)).state = SMAppService.mainApp.status == .enabled ? .on : .off
+        add(m, "Check for Updates…", #selector(checkForUpdates))
         m.addItem(withTitle: "Quit Nimay", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         return m
     }
@@ -192,6 +195,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         UserDefaults.standard.set(v[1], forKey: v[0])
         failed = false
     }
+    @objc func checkForUpdates() { Task { await updater.check(asked: true) } }
     @objc func toggleLogin() {
         do {
             if SMAppService.mainApp.status == .enabled { try SMAppService.mainApp.unregister() }

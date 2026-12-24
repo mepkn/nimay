@@ -7,10 +7,11 @@ connection.
 
 - Mac: click the menu bar icon and the buds connect here; the phone lets go of them.
 - Android: tap the Quick Settings tile (or **Connect here** in the app); the Mac lets go of them.
-- Works over Bluetooth alone: no internet, account or server.
+- Works over Bluetooth alone: no account or server, and internet only to look for updates.
 - Picks the buds by itself when only one audio device is paired; otherwise choose them in the
   Mac menu or the Android app.
 - Right-click the Mac icon for the menu, including **Open at Login**.
+- Both apps check for updates when they start, and from **Check for Updates**.
 - Anyone can use it; there is no sign-in.
 
 ## Stack
@@ -39,8 +40,16 @@ Allow Bluetooth on the Mac, and Nearby devices on the phone, when asked.
 
 ## Deployment
 
-None: both apps are built and installed locally. `android/release.jks` and `release.jks.pass` sign the
-APK and are git-ignored. Back them up: without them, updating means uninstalling first.
+Run the [Release](.github/workflows/release.yml) workflow by hand (`gh workflow run release.yml`). It
+builds both apps and attaches them to one GitHub Release tagged with the short commit SHA:
+
+- Mac (macOS 13+, Apple silicon and Intel): [nimay-macos.zip](https://github.com/mepkn/nimay/releases/latest/download/nimay-macos.zip).
+  It isn't notarized, so macOS blocks the first launch: allow it in System Settings → Privacy & Security.
+- Android 13+: [nimay.apk](https://github.com/mepkn/nimay/releases/latest/download/nimay.apk).
+
+`android/release.jks` and `release.jks.pass` sign the APK and are git-ignored; the workflow reads them
+from the `ANDROID_KEYSTORE` (base64) and `ANDROID_KEYSTORE_PASS` secrets. Back them up: without them,
+updating means uninstalling first.
 
 ## How it works
 
@@ -54,6 +63,8 @@ first. `mac/Link.swift` describes the messages.
   it connects straight away.
 - Android starts the app when the buds connect, however they were connected, and shows a silent
   notification while they are there (`HolderService`).
+- Updates: release builds carry their commit SHA, so a different tag on the latest release means an
+  update (`Update.swift`, `Updater.java`). Local builds say `dev` and don't check.
 - Android has no public API to connect headphones; `Core.java` calls the hidden
   `BluetoothA2dp.connect`, which needs only the Nearby devices permission. A future Android version
   could block it.
