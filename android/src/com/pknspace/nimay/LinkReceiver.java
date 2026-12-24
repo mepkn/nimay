@@ -1,14 +1,18 @@
-package com.pknspace.kaan;
+package com.pknspace.nimay;
 
+import android.bluetooth.BluetoothA2dp;
 import android.bluetooth.BluetoothDevice;
 import android.content.*;
 import android.service.quicksettings.TileService;
+import java.util.Set;
 
 public class LinkReceiver extends BroadcastReceiver {
+    private static final Set<String> ACTIONS = Set.of(BluetoothDevice.ACTION_ACL_CONNECTED,
+            BluetoothDevice.ACTION_ACL_DISCONNECTED, BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED);
+
     @Override public void onReceive(Context c, Intent i) {
-        String a = i.getAction();
-        boolean up = BluetoothDevice.ACTION_ACL_CONNECTED.equals(a);
-        if (!up && !BluetoothDevice.ACTION_ACL_DISCONNECTED.equals(a)) return;
+        // A2DP too: while pairing, ACL_CONNECTED comes before the buds count as paired, so buds() misses them.
+        if (!ACTIONS.contains(i.getAction())) return;
         BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class), buds = Core.buds(c);
         if (d == null || !d.equals(buds)) return;
         HolderService.sync(c);

@@ -1,4 +1,4 @@
-package com.pknspace.kaan;
+package com.pknspace.nimay;
 
 import android.app.*;
 import android.bluetooth.*;
@@ -50,7 +50,7 @@ public class MainActivity extends Activity {
     private void draw() {
         list.removeAllViews();
         if (!Core.allowed(this)) {
-            text("Kaan needs the Nearby devices permission to switch your earbuds.", 16);
+            text("Nimay needs the Nearby devices permission to switch your earbuds.", 16);
             button("Open app settings", () -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))));
             return;
         }

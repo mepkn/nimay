@@ -1,4 +1,4 @@
-package com.pknspace.kaan;
+package com.pknspace.nimay;
 
 import android.bluetooth.*;
 import android.bluetooth.le.*;
@@ -15,7 +15,7 @@ import java.util.function.Consumer;
 
 /** Everything that touches Bluetooth. Blocking methods run on worker threads only. */
 final class Core {
-    static final String TAG = "Kaan";
+    static final String TAG = "Nimay";
     static final Handler MAIN = new Handler(Looper.getMainLooper());
     static final ScheduledExecutorService WORK = Executors.newScheduledThreadPool(3);
     private static final AtomicBoolean pulling = new AtomicBoolean();
@@ -29,7 +29,7 @@ final class Core {
         return true;
     }
 
-    static SharedPreferences prefs(Context c) { return c.getSharedPreferences("kaan", 0); }
+    static SharedPreferences prefs(Context c) { return c.getSharedPreferences("nimay", 0); }
 
     static BluetoothAdapter adapter(Context c) { return c.getSystemService(BluetoothManager.class).getAdapter(); }
 
@@ -90,10 +90,10 @@ final class Core {
     }
 
     private static String pullNow(Context c) throws Exception {
-        if (!allowed(c)) return "Open Kaan and allow Nearby devices";
+        if (!allowed(c)) return "Open Nimay and allow Nearby devices";
         if (!adapter(c).isEnabled()) return "Turn Bluetooth on first";
         BluetoothDevice buds = buds(c);
-        if (buds == null) return "Open Kaan and choose your earbuds";
+        if (buds == null) return "Open Nimay and choose your earbuds";
         BluetoothProfile a2dp = proxy(c, BluetoothProfile.A2DP);
         if (a2dp.getConnectionState(buds) == BluetoothProfile.STATE_CONNECTED) return null;
 

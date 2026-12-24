@@ -1,4 +1,4 @@
-# Kaan
+# Nimay
 
 One-click earbud switching between a Mac and an Android phone, for buds that can only hold one
 connection.
@@ -33,8 +33,8 @@ Allow Bluetooth on the Mac, and Nearby devices on the phone, when asked.
 
 | Command | What it does |
 |---|---|
-| `scripts/build-mac.sh [--install]` | Build `bin/Kaan.app` |
-| `scripts/build-android.sh [--install]` | Build `bin/kaan.apk` |
+| `scripts/build-mac.sh [--install]` | Build `bin/Nimay.app` |
+| `scripts/build-android.sh [--install]` | Build `bin/nimay.apk` |
 | `scripts/connect.sh` | Same as clicking the Mac icon; bind it to a hotkey |
 
 ## Deployment

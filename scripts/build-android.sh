@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds bin/kaan.apk with the SDK tools alone (no Gradle); `--install` also puts it on the USB phone.
+# Builds bin/nimay.apk with the SDK tools alone (no Gradle); `--install` also puts it on the USB phone.
 # android/release.jks is created on first run and git-ignored: keep it, updates must use the same key.
 set -euo pipefail
 cd "$(dirname "$0")/../android"
@@ -17,9 +17,9 @@ rm -rf "$O"; mkdir -p "$O"
 "$BT/zipalign" -f 4 "$O/app.apk" "$O/aligned.apk"
 if [ ! -f release.jks ]; then
   (umask 077; openssl rand -hex 24 > release.jks.pass
-   "$JAVA_HOME/bin/keytool" -genkeypair -keystore release.jks -storepass:file release.jks.pass -alias kaan -keyalg RSA -keysize 3072 -validity 10000 -dname CN=Kaan)
+   "$JAVA_HOME/bin/keytool" -genkeypair -keystore release.jks -storepass:file release.jks.pass -alias nimay -keyalg RSA -keysize 3072 -validity 10000 -dname CN=Nimay)
 fi
-"$BT/apksigner" sign --ks release.jks --ks-pass file:release.jks.pass --out ../bin/kaan.apk "$O/aligned.apk"
-"$BT/apksigner" verify ../bin/kaan.apk
-echo "Built bin/kaan.apk"
-if [ "${1:-}" = --install ]; then "$SDK/platform-tools/adb" install -r ../bin/kaan.apk; fi
+"$BT/apksigner" sign --ks release.jks --ks-pass file:release.jks.pass --out ../bin/nimay.apk "$O/aligned.apk"
+"$BT/apksigner" verify ../bin/nimay.apk
+echo "Built bin/nimay.apk"
+if [ "${1:-}" = --install ]; then "$SDK/platform-tools/adb" install -r ../bin/nimay.apk; fi

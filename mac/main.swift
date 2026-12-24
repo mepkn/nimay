@@ -3,7 +3,7 @@ import IOBluetooth
 import OSLog
 import ServiceManagement
 
-let logger = Logger(subsystem: "com.pknspace.kaan", category: "app")
+let logger = Logger(subsystem: "com.pknspace.nimay", category: "app")
 func log(_ s: String) { logger.notice("\(s, privacy: .public)") }
 
 extension IOBluetoothDevice {
@@ -22,6 +22,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var watchers: [IOBluetoothUserNotification] = []
     var disconnectWatcher: IOBluetoothUserNotification?
     var deadline = Date()
+    var pulls = 0
 
     // MARK: Devices
 
@@ -52,7 +53,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         refresh()
         // Lets scripts and hotkey apps trigger it: scripts/connect.sh.
         DistributedNotificationCenter.default().addObserver(
-            self, selector: #selector(pull), name: .init("com.pknspace.kaan.connect"), object: nil)
+            self, selector: #selector(pull), name: .init("com.pknspace.nimay.connect"), object: nil)
     }
 
     @objc func deviceConnected(_ n: IOBluetoothUserNotification, device: IOBluetoothDevice) {
@@ -80,7 +81,20 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         link.ask(buds.addressBytes) { [weak self] why in
             log(why)
             self?.deadline = Date().addingTimeInterval(15)
+            self?.giveUp(after: 20)
             self?.connect()
+        }
+    }
+
+    /// macOS sometimes never reports how a connection went (seen when the buds had lost their pairing),
+    /// which would leave this busy and ignoring clicks for good.
+    func giveUp(after seconds: Double) {
+        pulls += 1
+        let n = pulls
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
+            guard let self, self.busy, n == self.pulls else { return }
+            if self.buds?.isConnected() == true { return self.connected() }
+            self.fail("Earbuds didn't finish connecting. If this keeps happening, pair them again")
         }
     }
 
@@ -129,7 +143,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let here = buds?.isConnected() == true
         link.held = here ? buds?.addressBytes : nil
         let name = busy ? "ellipsis" : failed ? "exclamationmark.triangle" : "earbuds"
-        item.button?.image = NSImage(systemSymbolName: name, accessibilityDescription: "Kaan")
+        item.button?.image = NSImage(systemSymbolName: name, accessibilityDescription: "Nimay")
         item.button?.appearsDisabled = !here && !busy && !failed
         item.button?.toolTip = busy || failed ? status : here ? "Earbuds are on this Mac" : "Click to connect earbuds here"
     }
@@ -154,7 +168,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         section(m, "Earbuds", "buds", allBuds, buds)
         m.addItem(.separator())
         add(m, "Open at Login", #selector(toggleLogin)).state = SMAppService.mainApp.status == .enabled ? .on : .off
-        m.addItem(withTitle: "Quit Kaan", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        m.addItem(withTitle: "Quit Nimay", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         return m
     }
 

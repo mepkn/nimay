@@ -1,4 +1,4 @@
-package com.pknspace.kaan;
+package com.pknspace.nimay;
 
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.le.*;
